@@ -74,6 +74,10 @@ jobs:
           }
           GRADLE
 
+      # AppsFlyer's SDK sets its own backup rules, which clash with expo-secure-store's.
+      - name: Let the app's backup rules win the manifest merge
+        run: sed -i 's|<application android:name=".MainApplication"|<application tools:replace="android:fullBackupContent,android:dataExtractionRules" android:name=".MainApplication"|' android/app/src/main/AndroidManifest.xml
+
       - name: Build release APK
         working-directory: openwhispr-mobile/android
         env:
