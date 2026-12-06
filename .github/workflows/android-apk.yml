@@ -1,0 +1,69 @@
+name: Build Android APK (personal)
+
+# Builds an installable OpenWhispr APK for a personal phone.
+# Run it from the Actions tab: "Build Android APK (personal)" -> Run workflow.
+# The APK appears under the run's Artifacts as "openwhispr-android-apk".
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CI: "true"
+  EXPO_NO_TELEMETRY: "1"
+  SENTRY_DISABLE_AUTO_UPLOAD: "true"
+  OPENWHISPR_APP_ENV: production
+  # Own package id, so it never clashes with the official app.
+  OPENWHISPR_ANDROID_PACKAGE: com.lucifer.openwhispr
+  OPENWHISPR_DISPLAY_NAME: OpenWhispr
+  EXPO_PUBLIC_API_URL: https://api.openwhispr.com
+  EXPO_PUBLIC_KEYBOARD_AUDIO_FORMAT: auto
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: openwhispr-mobile
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: openwhispr-mobile/.nvmrc
+          cache: npm
+          cache-dependency-path: openwhispr-mobile/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Free disk space
+        working-directory: .
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost "$AGENT_TOOLSDIRECTORY" || true
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Apply dependency patches
+        run: node_modules/.bin/patch-package --error-on-fail
+
+      - name: Generate Android project
+        run: npx expo prebuild --platform android --no-install --clean
+
+      - name: Build release APK
+        working-directory: openwhispr-mobile/android
+        env:
+          GRADLE_OPTS: -Dorg.gradle.jvmargs=-Xmx6g -Dorg.gradle.daemon=false
+        # Only arm64 (OnePlus 12R and most modern phones) to keep the build fast and the APK small.
+        run: ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: openwhispr-android-apk
+          path: openwhispr-mobile/android/app/build/outputs/apk/release/*.apk
+          retention-days: 14
