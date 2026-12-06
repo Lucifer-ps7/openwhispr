@@ -58,6 +58,22 @@ jobs:
       - name: Generate Android project
         run: npx expo prebuild --platform android --no-install --clean
 
+      # react-native-appsflyer asks for kotlin-stdlib 2.4.x, which the project's Kotlin 2.2 compiler can't read.
+      - name: Pin Kotlin stdlib to the compiler's version
+        run: |
+          cat >> android/build.gradle <<'GRADLE'
+
+          allprojects {
+            configurations.configureEach {
+              resolutionStrategy.eachDependency { details ->
+                if (details.requested.group == 'org.jetbrains.kotlin' && details.requested.name.startsWith('kotlin-stdlib')) {
+                  details.useVersion('2.2.10')
+                }
+              }
+            }
+          }
+          GRADLE
+
       - name: Build release APK
         working-directory: openwhispr-mobile/android
         env:
