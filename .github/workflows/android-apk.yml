@@ -6,6 +6,8 @@ name: Build Android APK (personal)
 
 on:
   workflow_dispatch:
+  push:
+    branches: [android-build]
 
 permissions:
   contents: read
