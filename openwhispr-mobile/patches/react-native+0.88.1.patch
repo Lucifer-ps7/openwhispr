@@ -1,0 +1,58 @@
+diff --git a/node_modules/react-native/Libraries/StyleSheet/PlatformColorValueTypes.android.js b/node_modules/react-native/Libraries/StyleSheet/PlatformColorValueTypes.android.js
+index 08a3b86..31577e7 100644
+--- a/node_modules/react-native/Libraries/StyleSheet/PlatformColorValueTypes.android.js
++++ b/node_modules/react-native/Libraries/StyleSheet/PlatformColorValueTypes.android.js
+@@ -19,10 +19,53 @@ type LocalNativeColorValue = {
+   fallback?: string,
+ };
+ 
++const IOS_SYSTEM_COLORS: {[string]: string} = {
++  label: '#000000',
++  secondaryLabel: '#3C3C4399',
++  tertiaryLabel: '#3C3C434D',
++  quaternaryLabel: '#3C3C432E',
++  placeholderText: '#3C3C434D',
++  systemBackground: '#F8F6F5',
++  secondarySystemBackground: '#F2F2F7',
++  tertiarySystemBackground: '#FFFFFF',
++  systemGroupedBackground: '#F2F2F7',
++  secondarySystemGroupedBackground: '#FFFFFF',
++  tertiarySystemGroupedBackground: '#F2F2F7',
++  systemFill: '#78788033',
++  secondarySystemFill: '#78788029',
++  tertiarySystemFill: '#7676801F',
++  quaternarySystemFill: '#74748014',
++  separator: '#3C3C4349',
++  opaqueSeparator: '#C6C6C8',
++  link: '#007AFF',
++  systemRed: '#FF3B30',
++  systemGreen: '#34C759',
++  systemBlue: '#007AFF',
++  systemPurple: '#AF52DE',
++  systemOrange: '#FF9500',
++  systemYellow: '#FFCC00',
++  systemTeal: '#30B0C7',
++  systemIndigo: '#5856D6',
++  systemPink: '#FF2D55',
++  systemGray: '#8E8E93',
++  systemGray2: '#AEAEB2',
++  systemGray3: '#C7C7CC',
++  systemGray4: '#D1D1D6',
++  systemGray5: '#E5E5EA',
++  systemGray6: '#F2F2F7',
++};
++
+ export const PlatformColor = (
+   ...args: Array<string | {fallback: string}>
+ ): NativeColorValue => {
+   const {names, fallback} = parsePlatformColorArgs(args);
++  // OpenWhispr names iOS system colours, which Android has no resources for.
++  for (const name of names) {
++    if (IOS_SYSTEM_COLORS[name] != null) {
++      /* $FlowFixMe[incompatible-type] a plain colour string is a valid ColorValue */
++      return IOS_SYSTEM_COLORS[name];
++    }
++  }
+   // Raw fallback (when present) is passed to native untouched and only parsed
+   // on a token miss.
+   const color: LocalNativeColorValue =
