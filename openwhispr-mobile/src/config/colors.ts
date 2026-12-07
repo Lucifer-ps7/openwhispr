@@ -14,7 +14,7 @@ export const BRAND_GRADIENT = ['#5B81E4', '#154BD4', '#163992'] as const;
 // appears uniformly across screens and components that read this token.
 export const APP_BACKGROUND = '#F8F6F5';
 
-const ANDROID_FALLBACKS: Record<string, string> = {
+export const ANDROID_FALLBACKS: Record<string, string> = {
   label: '#000000',
   secondaryLabel: '#3C3C434D',
   tertiaryLabel: '#3C3C434D',
